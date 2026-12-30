@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1B222B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tıraş">
+  <title>Tıraş</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>Tıraş</h1>
+    </header>
+
+    <section class="card status-card" aria-live="polite">
+      <div id="replaceAlert" class="alert hidden" role="alert">
+        Jileti değiştir
+      </div>
+
+      <div class="score-display">
+        <span id="scoreValue" class="score-current">0</span>
+        <span class="score-target">/ 150</span>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" id="progressTrack">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <p id="remainingText" class="remaining-text">Kalan: 150 puan</p>
+    </section>
+
+    <section class="card meta-card">
+      <span class="meta-label">Son tıraş</span>
+      <span id="lastShaveText" class="meta-value">Henüz kayıt yok</span>
+    </section>
+
+    <button id="shaveBtn" class="btn btn-primary" type="button">
+      Tıraş oldum
+    </button>
+
+    <section class="secondary-actions" aria-label="Diğer işlemler">
+      <button id="undoBtn" class="btn btn-secondary" type="button" disabled>
+        Son işlemi geri al
+      </button>
+      <button id="pastShaveBtn" class="btn btn-secondary" type="button">
+        Geçmiş tarihli tıraş ekle
+      </button>
+      <button id="manualScoreBtn" class="btn btn-secondary" type="button">
+        Başlangıç puanı
+      </button>
+      <button id="changeBladeBtn" class="btn btn-secondary" type="button">
+        Jileti değiştirdim
+      </button>
+    </section>
+
+    <footer class="backup-actions" aria-label="Yedekleme">
+      <button id="exportBtn" class="btn btn-ghost" type="button">
+        Yedek al
+      </button>
+      <button id="importBtn" class="btn btn-ghost" type="button">
+        Geri yükle
+      </button>
+      <input id="importFileInput" type="file" accept=".json,application/json" hidden>
+    </footer>
+  </main>
+
+  <!-- İlk Tıraş Modalı -->
+  <div id="firstShaveModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="firstShaveTitle">
+    <div class="modal-card">
+      <h2 id="firstShaveTitle">Kaç günlük sakal?</h2>
+      <p class="modal-desc">Henüz tıraş kaydı yok. Bugünkü tıraş için sakal gün sayısını gir.</p>
+      <label class="field-label" for="firstBeardDaysInput">Sakal günü</label>
+      <input id="firstBeardDaysInput" class="input" type="number" inputmode="numeric" min="1" max="365" value="5">
+      <p id="firstShaveError" class="error-text hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal>Vazgeç</button>
+        <button id="confirmFirstShaveBtn" class="btn btn-accent-sm" type="button">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Geçmiş Tarihli Tıraş Modalı -->
+  <div id="pastShaveModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pastShaveTitle">
+    <div class="modal-card">
+      <h2 id="pastShaveTitle">Geçmiş tarihli tıraş ekle</h2>
+      <label class="field-label" for="pastDateInput">Tarih</label>
+      <input id="pastDateInput" class="input" type="date">
+
+      <div id="pastBeardDaysGroup" class="hidden">
+        <label class="field-label" for="pastBeardDaysInput">Kaç günlük sakal?</label>
+        <input id="pastBeardDaysInput" class="input" type="number" inputmode="numeric" min="1" max="365" value="5">
+      </div>
+
+      <p id="pastPreviewText" class="modal-desc"></p>
+      <p id="pastShaveError" class="error-text hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal>Vazgeç</button>
+        <button id="confirmPastShaveBtn" class="btn btn-accent-sm" type="button">Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Başlangıç Puanı Modalı -->
+  <div id="manualScoreModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="manualScoreTitle">
+    <div class="modal-card">
+      <h2 id="manualScoreTitle">Başlangıç puanı</h2>
+      <p class="modal-desc">Mevcut jiletin toplam sakal günü puanını elle ayarla.</p>
+      <label class="field-label" for="manualScoreInput">Puan</label>
+      <input id="manualScoreInput" class="input" type="number" inputmode="numeric" min="0" max="9999" value="0">
+      <p id="manualScoreError" class="error-text hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal>Vazgeç</button>
+        <button id="confirmManualScoreBtn" class="btn btn-accent-sm" type="button">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jilet Değiştirme Onay Modalı -->
+  <div id="changeBladeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="changeBladeTitle">
+    <div class="modal-card">
+      <h2 id="changeBladeTitle">Jileti değiştirdin mi?</h2>
+      <p class="modal-desc">Puan sıfırlanacak, son tıraş tarihin korunacak.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal>Vazgeç</button>
+        <button id="confirmChangeBladeBtn" class="btn btn-accent-sm" type="button">Evet, sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
